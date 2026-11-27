@@ -24,7 +24,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 
     // Cek ukuran gambar
-    if ($_FILES["gambar"]["size"] > 2000000) {
+    if ($_FILES["gambar"]["size"] > 20000000) {
         $status = "error";
         $message = "Ukuran gambar terlalu besar (max 2MB).";
         $uploadOk = 0;

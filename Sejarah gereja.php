@@ -9,17 +9,17 @@ Follow: www.twitter.com/keenthemes
 Like: www.facebook.com/keenthemes
 Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-responsive-admin-dashboard-template/4021469?ref=keenthemes
 -->
-<!--[if IE 8]> <html lang="en" class="ie8 no-js"> <![endif]-->
-<!--[if IE 9]> <html lang="en" class="ie9 no-js"> <![endif]-->
+<!--[if IE 8]> <html lang="id" class="ie8 no-js"> <![endif]-->
+<!--[if IE 9]> <html lang="id" class="ie9 no-js"> <![endif]-->
 <!--[if !IE]><!-->
-<html lang="en">
+<html lang="id">
 <!--<![endif]-->
 
 <!-- Head BEGIN -->
 
 <head>
   <meta charset="utf-8">
-  <title>Search Results | Metronic Frontend</title>
+  <title>Sejarah Gereja | HKBP Tiberias</title>
 
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
   <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
@@ -57,218 +57,21 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
   <link href="assets/corporate/css/style.css" rel="stylesheet">
   <link href="assets/corporate/css/style-responsive.css" rel="stylesheet">
   <link href="assets/corporate/css/themes/red.css" rel="stylesheet" id="style-color">
-  <link href="assets/corporate/css/custom.css" rel="stylesheet">
+  <link href="assets/corporate/css/custom.css?v=9" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="assets/pages/css/inner-pages.css?v=3" rel="stylesheet">
   <!-- Theme styles END -->
-  <style>
-    .container3 {
-      max-width: 8000px;
-      background: #ffffff;
-      padding: 20px;
-      border-radius: 5px;
-      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-      margin-top: 10px;
-      margin-bottom: 10px;
-      font-size: 36px;
-      /* Memperbesar judul */
-    }
-
-    .container3 h1 {
-      font-size: 36px;
-      background: linear-gradient(45deg, blue, blue, blue, blue);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    h1 {
-      color: black;
-    }
-
-    .content3 {
-      line-height: 1.6;
-      font-size: 18px;
-      /* Memperbesar paragraf */
-      text-align: justify;
-      text-indent: 30px;
-      /* Mengindentasi baris pertama paragraf */
-      line-height: 1.6;
-      /* Menjaga jarak antar baris agar lebih nyaman dibaca */
-    }
-
-    .strong {
-      color: #222222;
-    }
-
-    ul {
-      padding-left: 20px;
-      font-size: 15px;
-    }
-
-    .menu-search {
-      position: relative;
-    }
-
-    .search-box {
-      display: none;
-      position: absolute;
-      right: 0;
-      top: 30px;
-      background: white;
-      padding: 10px;
-      box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
-      z-index: 1000;
-    }
-
-    .search-box.active {
-      display: block;
-    }
-
-    .search-btn {
-      cursor: pointer;
-    }
-
-    /* Align menu and search bar with logo */
-    .header-navigation-container {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 0;
-    }
-
-    .site-logo {
-      flex-shrink: 0;
-    }
-
-    .header-navigation {
-      flex-grow: 1;
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-    }
-
-    .header-navigation ul {
-      display: flex;
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      gap: 20px;
-    }
-
-    .header-navigation li {
-      position: relative;
-    }
-
-    .header-navigation li a {
-      display: block;
-      padding: 10px 15px;
-      color: #333;
-      text-decoration: none;
-      font-weight: 500;
-      transition: color 0.3s;
-    }
-
-    .header-navigation li a:hover {
-      color: #0066cc;
-    }
-
-    /* Dropdown styling */
-    .dropdown-menu {
-      position: absolute;
-      top: 100%;
-      left: 0;
-      background: white;
-      min-width: 200px;
-      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
-      opacity: 0;
-      visibility: hidden;
-      transition: all 0.3s;
-      z-index: 1000;
-    }
-
-    .dropdown:hover .dropdown-menu {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    /* Search box styling */
-    .menu-search {
-      position: relative;
-      margin-left: 20px;
-      display: flex;
-      align-items: center;
-    }
-
-    .search-box {
-      display: none;
-      position: absolute;
-      right: 0;
-      top: 100%;
-      background: white;
-      padding: 10px;
-      box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
-      z-index: 1000;
-    }
-
-    .search-box.active {
-      display: block;
-    }
-
-    .search-btn {
-      cursor: pointer;
-      font-size: 18px;
-      color: #333;
-      transition: color 0.3s;
-      padding: 10px 15px;
-    }
-
-    .search-btn:hover {
-      color: #0066cc;
-    }
-  </style>
-  <script>
-    document.querySelector('.search-btn').addEventListener('click', function () {
-      document.querySelector('.search-box').classList.toggle('active');
-    });
-  </script>
 </head>
 <!-- Head END -->
 
 <!-- Body BEGIN -->
 
-<body class="corporate">
+<body class="corporate site-inner-page site-history-page">
   <?php include "templates/navigation.php"; ?>
-  <!-- BEGIN STYLE CUSTOMIZER -->
-  <div class="color-panel hidden-sm">
-    <div class="color-mode-icons icon-color"></div>
-    <div class="color-mode-icons icon-color-close"></div>
-    <div class="color-mode">
-      <p>THEME COLOR</p>
-      <ul class="inline">
-        <li class="color-red current color-default" data-style="red"></li>
-        <li class="color-blue" data-style="blue"></li>
-        <li class="color-green" data-style="green"></li>
-        <li class="color-orange" data-style="orange"></li>
-        <li class="color-gray" data-style="gray"></li>
-        <li class="color-turquoise" data-style="turquoise"></li>
-      </ul>
-    </div>
-  </div>
-  <!-- END BEGIN STYLE CUSTOMIZER -->
-
-  <div class="main">
-    <div class="container">
-
-      <!-- BEGIN SIDEBAR & CONTENT -->
-      <div class="row margin-bottom-40">
-        <!-- BEGIN CONTENT -->
-        <div class="col-md-2"></div>
-        <div class="col-md-8">
-          <div class="container3">
-            <center>
-              <h1><strong>Sejarah Gereja</strong></h1>
-            </center>
-
-            <div class="content3">
-              <p>Songon on ma ginuritton Sejarah singkat 25 (dua puluh lima)
+  <article class="history-reading">
+              <p class="history-reading__lead">Songon on ma ginuritton Sejarah singkat 25 (dua puluh lima)
                 taon huria HKBP Tiberias Lumban Bulbul Res. Balige Distrik XI Toba Hasundutan
                 sian taon 1991 sahat tu taon 2016.</p>
               <p>Manghilalahon hinaringkot ni panogunon ni Debata marhite huriaNa di Lumban Bulbul on,
@@ -347,16 +150,11 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
                 Simangunsong (Sekretaris I), Op. Nathalia Sitorus (Sekretaris II) (+), Op. Freil Tampubolon
                 (Sekretaris III), jala Op. Ruben br Simanjuntak (Bendahara I), dohot St. R br Marpaung
                 (Bendahara II).</p>
-            </div>
-          </div>
-          <!-- END CONTENT -->
-        </div>
-      </div>
-    </div>
-  </div>
-  </div>
-  </div>
-  </div>
+  </article>
+  <nav class="history-page-links" aria-label="Halaman terkait">
+    <a href="Visi&amp;misi.php">← Visi &amp; Misi</a>
+    <a href="program pelayanan.php">Program Pelayanan →</a>
+  </nav>
   <?php include "templates/footer.php"; ?>
 
 
@@ -370,7 +168,6 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
   <script src="assets/plugins/jquery.min.js" type="text/javascript"></script>
   <script src="assets/plugins/jquery-migrate.min.js" type="text/javascript"></script>
   <script src="assets/plugins/bootstrap/js/bootstrap.min.js" type="text/javascript"></script>
-  <script src="assets/corporate/scripts/back-to-top.js" type="text/javascript"></script>
   <!-- END CORE PLUGINS -->
 
   <!-- BEGIN PAGE LEVEL JAVASCRIPTS (REQUIRED ONLY FOR CURRENT PAGE) -->

@@ -121,7 +121,7 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
   <link href="assets/corporate/css/style.css" rel="stylesheet">
   <link href="assets/corporate/css/style-responsive.css" rel="stylesheet">
   <link href="assets/corporate/css/themes/red.css" rel="stylesheet" id="style-color">
-  <link href="assets/corporate/css/custom.css" rel="stylesheet">
+  <link href="assets/corporate/css/custom.css?v=9" rel="stylesheet">
   <link href="oke.css" rel="stylesheet">
   <!-- Theme styles END -->
   <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" rel="stylesheet">
@@ -169,7 +169,7 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
     .gallery-card {
       background: #fff;
       border: 1px solid #ddd;
-      border-radius: 8px;
+      border-radius: 20px;
       overflow: hidden;
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
       display: flex;
@@ -177,9 +177,7 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
       align-items: center;
       text-align: center;
       max-width: 300px;
-      /* Ensure consistent size for single images */
       margin: 0 auto;
-      /* Center-align single images */
     }
 
     .gallery-image {
@@ -240,7 +238,6 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
       opacity: 0.8;
     }
   </style>
-
   <!-- JavaScript -->
   
 </head>
@@ -250,7 +247,7 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
 
 <!-- Body BEGIN -->
 
-<body class="corporate">
+<body class="corporate site-inner-page">
   <?php include "templates/navigation.php"; ?>
   <!-- Header END -->
   <!-- BEGIN SLIDER -->
@@ -332,7 +329,7 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
               <?php
               $imagePath = "php/uploads/struktur_gereja/" . htmlspecialchars($row['gambar']);
               if (!empty($row['gambar']) && file_exists($imagePath)) {
-                echo '<img src="' . $imagePath . '" alt="' . htmlspecialchars($row['nama']) . '" class="gallery-image">';
+                echo '<img src="' . $imagePath . '" class="gallery-image">';
               } else {
                 echo '<div class="image-placeholder">
                                                 <i class="fas fa-image fa-3x"></i>
@@ -373,7 +370,6 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
   <script src="assets/plugins/jquery.min.js" type="text/javascript"></script>
   <script src="assets/plugins/jquery-migrate.min.js" type="text/javascript"></script>
   <script src="assets/plugins/bootstrap/js/bootstrap.min.js" type="text/javascript"></script>
-  <script src="assets/corporate/scripts/back-to-top.js" type="text/javascript"></script>
   <!-- END CORE PLUGINS -->
 
   <!-- BEGIN PAGE LEVEL JAVASCRIPTS (REQUIRED ONLY FOR CURRENT PAGE) -->

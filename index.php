@@ -44,7 +44,7 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
   <!-- Google Fonts -->
   <link rel="stylesheet" href="style.css">
   <link
-    href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Merriweather:wght@400;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap"
     rel="stylesheet">
 
   <!-- Fonts START -->
@@ -70,7 +70,7 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
   <link href="assets/corporate/css/style.css" rel="stylesheet">
   <link href="assets/corporate/css/style-responsive.css" rel="stylesheet">
   <link href="assets/corporate/css/themes/red.css" rel="stylesheet" id="style-color">
-  <link href="assets/corporate/css/custom.css" rel="stylesheet">
+  <link href="assets/corporate/css/custom.css?v=9" rel="stylesheet">
   <!-- Theme styles END -->
   <style>
     .container1 {
@@ -103,10 +103,6 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
       font-size: 12px;
       margin-bottom: 10px;
       font-weight: bold;
-    }
-    .table-warning{
-      background-color:rgb(224, 107, 10);
-      color: white;
     }
     .title {
       font-size: 20px;
@@ -178,7 +174,7 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
     }
 
     .ayat-footer a {
-      color: white;
+      color: black;
 
     }
 
@@ -254,19 +250,51 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
     }
   </style>
   <link rel="stylesheet" href="php/style10.css">
-  <link
-    href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Merriweather:wght@400;700&display=swap"
-    rel="stylesheet">
+  <link rel="stylesheet" href="assets/pages/css/home.css?v=5">
 </head>
 <!-- Head END -->
 
 <!-- Body BEGIN -->
 
-<body class="corporate">
+<body class="corporate site-home-page">
   <?php include "templates/navigation.php"; ?>
+  <?php
+  include "php/koneksi.php";
+
+  $featuredScheduleResult = mysqli_query($conn, "SELECT ibadah, hari, keterangan FROM jadwal_ibadah ORDER BY id ASC");
+  if (!$featuredScheduleResult) {
+    die("Error mengambil jadwal ibadah: " . mysqli_error($conn));
+  }
+
+  $featuredSchedules = [];
+  while ($featuredSchedule = mysqli_fetch_assoc($featuredScheduleResult)) {
+    $featuredSchedules[] = $featuredSchedule;
+  }
+
+  $sundaySchedule = null;
+  $partamianganSchedule = null;
+  foreach ($featuredSchedules as $featuredSchedule) {
+    if ($sundaySchedule === null && stripos($featuredSchedule['ibadah'], 'Ibadah Minggu (Pagi)') !== false) {
+      $sundaySchedule = $featuredSchedule;
+    }
+    if ($partamianganSchedule === null && stripos($featuredSchedule['ibadah'], 'Partamiangan') !== false) {
+      $partamianganSchedule = $featuredSchedule;
+    }
+  }
+
+  $getStartTime = static function ($schedule) {
+    if ($schedule === null) {
+      return 'Belum tersedia';
+    }
+    if (preg_match('/\d{1,2}[.:]\d{2}/', $schedule['keterangan'], $timeMatch)) {
+      return $timeMatch[0];
+    }
+    return $schedule['keterangan'];
+  };
+  ?>
 
   <!-- BEGIN SLIDER -->
-  <div class="page-slider margin-bottom-40">
+  <section class="page-slider site-home-hero" aria-label="Selamat datang di HKBP Tiberias">
     <div id="carousel-example-generic" class="carousel slide carousel-slider">
       <!-- Indicators -->
       <ol class="carousel-indicators carousel-indicators-frontend">
@@ -280,13 +308,14 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
         <!-- First slide -->
         <div class="item carousel-item-eight active">
           <div class="container">
-            <div class="carousel-position-six text-uppercase text-center">
-              <h2 class="margin-bottom-20 animate-delay carousel-title-v5" data-animation="animated fadeInDown">
-                HKBP TIBERIAS <br />
-                <span class="carousel-title-normal">LUMBAN BUL-BUL</span>
-              </h2>
-              <p class="carousel-subtitle-v5 border-top-bottom margin-bottom-30" data-animation="animated fadeInDown">
-                "SEGALA KEMULIAAN HANYA BAGI ALLAH" </p>
+            <div class="site-home-hero-copy">
+              <span class="site-home-hero-label">SELAMAT DATANG</span>
+              <h1 class="site-home-hero-title">HKBP Tiberias <span>Lumban Bul-Bul</span></h1>
+              <p class="site-home-hero-motto">“Segala kemuliaan hanya bagi Allah”</p>
+              <div class="site-home-hero-actions">
+                <a class="site-home-button site-home-button-solid" href="#jadwal-ibadah">Jadwal Ibadah</a>
+                <a class="site-home-button site-home-button-outline" href="Warta Jemaat.php">Lihat Warta Jemaat</a>
+              </div>
             </div>
           </div>
         </div>
@@ -294,13 +323,14 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
         <!-- Second slide -->
         <div class="item carousel-item-nine">
           <div class="container">
-            <div class="carousel-position-six text-center">
-              <h2 class="margin-bottom-20 animate-delay carousel-title-v5" data-animation="animated fadeInDown">
-                HKBP TIBERIAS <br />
-                <span class="carousel-title-normal">LUMBAN BUL-BUL</span>
-              </h2>
-              <p class="carousel-subtitle-v5 border-top-bottom margin-bottom-30" data-animation="animated fadeInDown">
-                "SEGALA KEMULIAAN HANYA BAGI ALLAH" </p>
+            <div class="site-home-hero-copy">
+              <span class="site-home-hero-label">SELAMAT DATANG</span>
+              <h1 class="site-home-hero-title">HKBP Tiberias <span>Lumban Bul-Bul</span></h1>
+              <p class="site-home-hero-motto">“Segala kemuliaan hanya bagi Allah”</p>
+              <div class="site-home-hero-actions">
+                <a class="site-home-button site-home-button-solid" href="#jadwal-ibadah">Jadwal Ibadah</a>
+                <a class="site-home-button site-home-button-outline" href="Warta Jemaat.php">Lihat Warta Jemaat</a>
+              </div>
             </div>
           </div>
         </div>
@@ -308,13 +338,14 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
         <!-- Third slide -->
         <div class="item carousel-item-ten">
           <div class="container">
-            <div class="carousel-position-six text-center">
-              <h2 class="margin-bottom-20 animate-delay carousel-title-v5" data-animation="animated fadeInDown">
-                HKBP TIBERIAS <br />
-                <span class="carousel-title-normal">LUMBAN BUL-BUL</span>
-              </h2>
-              <p class="carousel-subtitle-v5 border-top-bottom margin-bottom-30" data-animation="animated fadeInDown">
-                "SEGALA KEMULIAAN HANYA BAGI ALLAH" </p>
+            <div class="site-home-hero-copy">
+              <span class="site-home-hero-label">SELAMAT DATANG</span>
+              <h1 class="site-home-hero-title">HKBP Tiberias <span>Lumban Bul-Bul</span></h1>
+              <p class="site-home-hero-motto">“Segala kemuliaan hanya bagi Allah”</p>
+              <div class="site-home-hero-actions">
+                <a class="site-home-button site-home-button-solid" href="#jadwal-ibadah">Jadwal Ibadah</a>
+                <a class="site-home-button site-home-button-outline" href="Warta Jemaat.php">Lihat Warta Jemaat</a>
+              </div>
             </div>
           </div>
         </div>
@@ -331,16 +362,44 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
       </a>
     </div>
 
-  </div>
-  </div>
-
+    <a class="site-home-scroll-cue" href="#site-home-highlights" aria-label="Gulir ke konten berikutnya">
+      <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+    </a>
+  </section>
   <!-- END SLIDER -->
 
 
-  <div class="main">
-    <?php
-    include "php/koneksi.php";
+  <div class="main site-home-main">
+    <section class="site-home-highlights site-home-reveal" id="site-home-highlights" aria-label="Informasi singkat">
+      <div class="site-home-container">
+        <div class="site-home-highlight-card">
+          <span class="site-home-highlight-icon"><i class="fa-solid fa-church" aria-hidden="true"></i></span>
+          <div>
+            <h2>Ibadah Minggu</h2>
+            <p class="site-home-highlight-time"><?= htmlspecialchars($getStartTime($sundaySchedule), ENT_QUOTES, 'UTF-8') ?></p>
+            <p class="site-home-highlight-detail"><?= htmlspecialchars($sundaySchedule['hari'] ?? 'Jadwal belum tersedia', ENT_QUOTES, 'UTF-8') ?></p>
+          </div>
+        </div>
+        <div class="site-home-highlight-card">
+          <span class="site-home-highlight-icon"><i class="fa-solid fa-hands-praying" aria-hidden="true"></i></span>
+          <div>
+            <h2>Partamiangan Rabu</h2>
+            <p class="site-home-highlight-time"><?= htmlspecialchars($getStartTime($partamianganSchedule), ENT_QUOTES, 'UTF-8') ?></p>
+            <p class="site-home-highlight-detail"><?= htmlspecialchars($partamianganSchedule['hari'] ?? 'Jadwal belum tersedia', ENT_QUOTES, 'UTF-8') ?></p>
+          </div>
+        </div>
+        <div class="site-home-highlight-card">
+          <span class="site-home-highlight-icon"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span>
+          <div>
+            <h2>Lokasi</h2>
+            <p class="site-home-highlight-time">Lumban Bulbul, Balige</p>
+            <p class="site-home-highlight-detail">HKBP Tiberias</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
+    <?php
     // Correct the table name in the query
     $query = "SELECT a.*, u.username 
           FROM ayat_harian a 
@@ -367,63 +426,78 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
     }
     ?>
 
-    <div class="ayat-container">
-      <div class="ayat-header">
-        <h2>AYAT HARIAN</h2>
-      </div>
+    <section class="site-home-verse-section site-home-reveal" aria-label="Ayat harian">
+      <div class="site-home-container">
+        <div class="ayat-container site-home-verse-card">
+          <div class="ayat-header">
+            <h2>AYAT HARIAN</h2>
+          </div>
 
-      <div class="ayat-content">
-        <!-- Gambar Ayat -->
-        <div class="ayat-image">
-          <img src="php/uploads/ayat/Gambar ayat harian 1.1.jpg" alt="Gambar Ayat"
-            style="width: 100%; height: auto; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-        </div>
+          <div class="ayat-content">
+            <!-- Gambar Ayat -->
+            <div class="ayat-image">
+              <img src="php/uploads/ayat/Gambar ayat harian 1.1.jpg" alt="Gambar Ayat"
+                class="site-home-verse-image">
+            </div>
 
-        <!-- Teks Ayat -->
-        <div class="ayat-text">
-          <div class="ayat-quote">"<?php echo htmlspecialchars($ayat_harian['ayat']); ?>"</div>
-          <div class="divider"></div>
-          <div class="ayat-reference"><?php echo htmlspecialchars($ayat_harian['referensi']); ?></div>
-          <div class="ayat-date">
-            <?php echo date('l, d F Y', strtotime($ayat_harian['tanggal_dibuat'])); ?>
+            <!-- Teks Ayat -->
+            <div class="ayat-text">
+              <i class="fa-solid fa-quote-left site-home-quote-icon" aria-hidden="true"></i>
+              <div class="ayat-quote">"<?php echo htmlspecialchars($ayat_harian['ayat']); ?>"</div>
+              <div class="divider"></div>
+              <div class="ayat-reference"><?php echo htmlspecialchars($ayat_harian['referensi']); ?></div>
+              <time class="ayat-date" datetime="<?php echo htmlspecialchars(substr($ayat_harian['tanggal_dibuat'], 0, 10), ENT_QUOTES, 'UTF-8'); ?>">
+                <?php echo htmlspecialchars($ayat_harian['tanggal_dibuat'], ENT_QUOTES, 'UTF-8'); ?>
+              </time>
+              <div class="ayat-footer">
+                <h2><b><a href="ayat_harian.php">Ayat Harian Sebelumnya <span aria-hidden="true">→</span></a></b></h2>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-      <div class="ayat-footer">
-        <h2><b><a href="ayat_harian.php">Ayat Harian Sebelumnya</a></b></h2>
-      </div>
-    </div>
+    </section>
 
-    <div class="container" style="padding: 30px">
-      <h1 class="text-judul"><b>Syalom
-          Selamat Datang di website HKBP Tiberias Lumban Bul-Bul</b></h1>
-
-      <!-- Kata Pengantar-->
-      <div class="row recent-work margin-bottom-40" style="font-size: 16px;">
-        <div class="col-md-6" style="text-align: justify;">
-
-          <p>HKBP Tiberias Lumban Bulbul adalah salah satu gereja Protestan yang menjadi bagian dari Huria Kristen Batak
-            Protestan (HKBP). Terletak di Lumban Bulbul, Balige. Gereja ini berperan sebagai tempat ibadah serta pusat
-            persekutuan bagi jemaat dalam bertumbuh di dalam iman kepada Kristus.</p>
-          <p>Sebagai gereja yang aktif, HKBP Tiberias Lumban Bulbul menyelenggarakan berbagai kegiatan rohani seperti
-            ibadah mingguan, pelayanan kasih, persekutuan doa, sekolah minggu, serta kegiatan untuk remaja dan pemuda.
-            Kami percaya bahwa gereja bukan hanya tempat untuk beribadah, tetapi juga rumah bagi setiap umat untuk
-            bertumbuh dalam kasih dan pengenalan akan Tuhan.</p>
-          <p>Melalui website ini, Anda dapat menemukan informasi tentang jadwal ibadah, renungan harian, berita gereja,
-            serta berbagai kegiatan yang dapat memperkuat iman dan kebersamaan kita sebagai umat Tuhan.</p>
-          <p><em>"Hendaklah kamu berakar di dalam Dia dan dibangun di atas Dia, hendaklah kamu bertambah teguh dalam
-              iman yang telah diajarkan kepadamu, dan hendaklah hatimu melimpah dengan syukur." (Kolose 2:7)</em></p>
-          <p>Kami mengundang Anda untuk bergabung dalam persekutuan kami, bertumbuh bersama dalam kasih Tuhan, dan
-            menjadi berkat bagi sesama.</p>
-          <p><strong>✨ Tuhan Yesus memberkati! ✨</strong></p>
+    <section class="site-home-welcome site-home-reveal" aria-labelledby="site-home-welcome-title">
+      <div class="site-home-container">
+        <div class="site-home-welcome-heading">
+          <span class="site-home-welcome-label">TENTANG KAMI</span>
+          <h1 class="text-judul" id="site-home-welcome-title">Syalom, Selamat Datang</h1>
         </div>
-        <div class="col-md-6">
-          <div>
-            <img alt="Gambar HKBP Tiberias Lumban Bulbul" src="assets/pages/img/frontend-slider/Gambar 7.jpg"
-              class="img-fluid">
+
+        <div class="site-home-welcome-grid">
+          <div class="site-home-welcome-photo-column">
+            <div class="site-home-welcome-photo">
+              <span class="site-home-photo-glow" aria-hidden="true"></span>
+              <div class="site-home-welcome-photo-window">
+                <picture>
+                  <source media="(max-width: 1023px)" srcset="assets/pages/img/frontend-slider/Gambar%208.jpg">
+                  <img alt="Gambar HKBP Tiberias Lumban Bulbul" src="assets/pages/img/frontend-slider/Gambar 7.jpg"
+                    class="site-home-welcome-photo-image">
+                </picture>
+              </div>
+              <span class="site-home-photo-badge" aria-hidden="true">
+                <i class="fa-solid fa-cross"></i>
+              </span>
+            </div>
+          </div>
+
+          <div class="site-home-welcome-copy">
+            <p class="site-home-welcome-lead">HKBP Tiberias Lumban Bulbul adalah salah satu gereja Protestan yang menjadi bagian dari Huria Kristen Batak Protestan (HKBP). Terletak di Lumban Bulbul, Balige. Gereja ini berperan sebagai tempat ibadah serta pusat persekutuan bagi jemaat dalam bertumbuh di dalam iman kepada Kristus.</p>
+            <p>Sebagai gereja yang aktif, HKBP Tiberias Lumban Bulbul menyelenggarakan berbagai kegiatan rohani seperti ibadah mingguan, pelayanan kasih, persekutuan doa, sekolah minggu, serta kegiatan untuk remaja dan pemuda. Kami percaya bahwa gereja bukan hanya tempat untuk beribadah, tetapi juga rumah bagi setiap umat untuk bertumbuh dalam kasih dan pengenalan akan Tuhan.</p>
+            <p>Melalui website ini, Anda dapat menemukan informasi tentang jadwal ibadah, renungan harian, berita gereja, serta berbagai kegiatan yang dapat memperkuat iman dan kebersamaan kita sebagai umat Tuhan.</p>
+            <blockquote class="site-home-welcome-quote">
+              <i class="fa-solid fa-quote-right site-home-welcome-quote-icon" aria-hidden="true"></i>
+              <p>"Hendaklah kamu berakar di dalam Dia dan dibangun di atas Dia, hendaklah kamu bertambah teguh dalam iman yang telah diajarkan kepadamu, dan hendaklah hatimu melimpah dengan syukur."</p>
+              <cite>Kolose 2:7</cite>
+            </blockquote>
+            <p>Kami mengundang Anda untuk bergabung dalam persekutuan kami, bertumbuh bersama dalam kasih Tuhan, dan menjadi berkat bagi sesama.</p>
+            <a class="site-home-welcome-cta" href="#jadwal-ibadah">Lihat Jadwal Ibadah <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            <p class="site-home-blessing"><strong>Tuhan Yesus memberkati!</strong></p>
           </div>
         </div>
       </div>
+    </section>
 
 
 
@@ -452,42 +526,52 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
       }
       $current_page = basename($_SERVER['PHP_SELF']);
       ?>
-      <div class="container mt-4">
-        <h2 class="text-primary">
-          <center><b>Jadwal Ibadah HKBP Tiberias</b></center>
-        </h2>
-        <div class="text-center">
-          <div class="table-responsive">
-            <table class="table table-bordered table-striped">
-              <thead class="table-warning">
-                <tr>
-                  <th class="text-center">No</th>
-                  <th class="text-center">IBADAH</th>
-                  <th class="text-center">HARI</th>
-                  <th class="text-center">KETERANGAN</th>
-                </tr>
-              </thead>
-              <tbody>
-                <?php if (mysqli_num_rows($result) > 0): ?>
-                  <?php $id = 1; ?>
-                  <?php while ($row = mysqli_fetch_assoc($result)): ?>
-                    <tr>
-                      <td><?php echo $id++; ?></td>
-                      <td><?php echo htmlspecialchars($row['ibadah']); ?></td>
-                      <td><?php echo htmlspecialchars($row['hari']); ?></td>
-                      <td><?php echo htmlspecialchars($row['keterangan']); ?></td>
-                    </tr>
-                  <?php endwhile; ?>
-                <?php else: ?>
+      <section class="site-home-schedule-section site-home-schedule site-home-reveal" id="jadwal-ibadah">
+        <div class="site-home-container">
+          <h2 class="site-home-section-title">Jadwal Ibadah HKBP Tiberias</h2>
+          <div class="text-center">
+            <div class="table-responsive">
+              <table class="table table-bordered table-striped site-home-schedule-table">
+                <thead class="table-warning">
                   <tr>
-                    <td colspan="5" style="text-align: center;">Belum ada data Jadwal Ibadah</td>
+                    <th class="text-center">No</th>
+                    <th>IBADAH</th>
+                    <th>HARI</th>
+                    <th>KETERANGAN</th>
                   </tr>
-                <?php endif; ?>
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  <?php if (mysqli_num_rows($result) > 0): ?>
+                    <?php $id = 1; ?>
+                    <?php while ($row = mysqli_fetch_assoc($result)): ?>
+                      <tr style="--row-index: <?= $id - 1 ?>;">
+                        <td class="site-home-schedule-number" data-label="No"><?php echo $id++; ?></td>
+                        <td class="site-home-schedule-name" data-label="Ibadah"><?php echo htmlspecialchars($row['ibadah']); ?></td>
+                        <td data-label="Hari">
+                          <span class="site-home-schedule-badge">
+                            <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                            <?php echo htmlspecialchars($row['hari']); ?>
+                          </span>
+                        </td>
+                        <td data-label="Keterangan">
+                          <span class="site-home-schedule-badge">
+                            <i class="fa-regular fa-clock" aria-hidden="true"></i>
+                            <?php echo htmlspecialchars($row['keterangan']); ?>
+                          </span>
+                        </td>
+                      </tr>
+                    <?php endwhile; ?>
+                  <?php else: ?>
+                    <tr>
+                      <td colspan="4" style="text-align: center;">Belum ada data Jadwal Ibadah</td>
+                    </tr>
+                  <?php endif; ?>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
 
       <!-- Jadwal Ibadah -->
@@ -529,7 +613,6 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
   </div>
 
   <!-- END FOOTER -->
-
   <!-- Load javascripts at bottom, this will reduce page load time -->
   <!-- BEGIN CORE PLUGINS (REQUIRED FOR ALL PAGES) -->
   <!--[if lt IE 9]>
@@ -543,7 +626,79 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
   <script src="assets/plugins/jquery.min.js" type="text/javascript"></script>
   <script src="assets/plugins/jquery-migrate.min.js" type="text/javascript"></script>
   <script src="assets/plugins/bootstrap/js/bootstrap.min.js" type="text/javascript"></script>
-  <script src="assets/corporate/scripts/back-to-top.js" type="text/javascript"></script>
+  <script>
+    (function () {
+      var carousel = document.getElementById('carousel-example-generic');
+      if (!carousel) return;
+
+      var startX = 0;
+      var startY = 0;
+      carousel.addEventListener('touchstart', function (event) {
+        var touch = event.changedTouches[0];
+        startX = touch.clientX;
+        startY = touch.clientY;
+      }, { passive: true });
+
+      carousel.addEventListener('touchend', function (event) {
+        var touch = event.changedTouches[0];
+        var deltaX = touch.clientX - startX;
+        var deltaY = touch.clientY - startY;
+        if (Math.abs(deltaX) < 40 || Math.abs(deltaX) < Math.abs(deltaY)) return;
+
+        var direction = deltaX < 0 ? 'next' : 'prev';
+        var control = carousel.querySelector('[data-slide="' + direction + '"]');
+        if (control) control.click();
+      }, { passive: true });
+    })();
+  </script>
+  <script>
+    (function () {
+      var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var revealSections = document.querySelectorAll('.site-home-reveal');
+      var verseDate = document.querySelector('.site-home-verse-card .ayat-date');
+
+      if (verseDate) {
+        var dateParts = verseDate.dateTime.slice(0, 10).split('-');
+        if (dateParts.length === 3) {
+          var localDate = new Date(Number(dateParts[0]), Number(dateParts[1]) - 1, Number(dateParts[2]));
+          verseDate.textContent = localDate.toLocaleDateString('id-ID', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+          });
+        }
+      }
+
+      if (!reducedMotion && 'IntersectionObserver' in window) {
+        document.body.classList.add('site-home-motion-enabled');
+        var revealObserver = new IntersectionObserver(function (entries, observer) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -24px 0px' });
+
+        revealSections.forEach(function (section) {
+          revealObserver.observe(section);
+        });
+        var welcomeSection = document.querySelector('.site-home-welcome');
+        window.setTimeout(function () {
+          if (welcomeSection && !welcomeSection.classList.contains('is-visible')) {
+            welcomeSection.classList.add('is-visible');
+            revealObserver.unobserve(welcomeSection);
+          }
+        }, 1500);
+      } else {
+        revealSections.forEach(function (section) {
+          section.classList.add('is-visible');
+        });
+      }
+
+    })();
+  </script>
   <!-- END CORE PLUGINS -->
 
   <!-- BEGIN PAGE LEVEL JAVASCRIPTS (REQUIRED ONLY FOR CURRENT PAGE) -->

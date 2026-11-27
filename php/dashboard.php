@@ -1,376 +1,475 @@
+
 <?php
 session_start();
 
-// Pengecekan login yang lebih ketat
-if (!isset($_SESSION['user_id']) || !isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
-    header("Location: login.php");
+// ==========================================
+// 1. VALIDASI SESSION DAN LOGIN
+// ==========================================
+
+if (
+    empty($_SESSION['user_id']) ||
+    empty($_SESSION['logged_in']) ||
+    $_SESSION['logged_in'] !== true
+) {
+    header("Location: auth/login.php");
     exit;
 }
 
-// Tambahkan waktu timeout session (30 menit)
-if (isset($_SESSION['last_activity']) && (time() - $_SESSION['last_activity'] > 1800)) {
-    // Jika lebih dari 30 menit tidak aktif, logout
+// Timeout session 30 menit
+if (
+    isset($_SESSION['last_activity']) &&
+    (time() - $_SESSION['last_activity'] > 1800)
+) {
     session_unset();
     session_destroy();
-    header("Location: login.php?timeout=true");
+
+    header("Location: auth/login.php?timeout=true");
     exit;
 }
+
 $_SESSION['last_activity'] = time();
 
-// Koneksi database untuk mengambil data user
-include "koneksi.php";
-$user_id = $_SESSION['user_id'];
-$query = "SELECT username FROM users WHERE id = $user_id";
-$result = mysqli_query($conn, $query);
-$user = mysqli_fetch_assoc($result);
+// ==========================================
+// 2. KONEKSI DATABASE
+// ==========================================
 
-// Menghitung total jemaat
-$total_jemaat_query = "SELECT COUNT(*) AS total FROM jemaat";
-$total_jemaat_result = mysqli_query($conn, $total_jemaat_query);
-$total_jemaat_data = mysqli_fetch_assoc($total_jemaat_result);
-$total_jemaat = $total_jemaat_data['total'];
+require_once __DIR__ . '/koneksi.php';
 
-// Menghitung total ayat harian
-$total_ayat_query = "SELECT COUNT(*) AS total FROM ayat_harian";
-$total_ayat_result = mysqli_query($conn, $total_ayat_query);
-$total_ayat_data = mysqli_fetch_assoc($total_ayat_result);
-$total_ayat = $total_ayat_data['total'];
+$user_id = (int) $_SESSION['user_id'];
 
-// Menghitung total program pelayanan
-$total_pelayanan_query = "SELECT COUNT(*) AS total FROM program_pelayanan";
-$total_pelayanan_result = mysqli_query($conn, $total_pelayanan_query);
-$total_pelayanan_data = mysqli_fetch_assoc($total_pelayanan_result);
-$total_pelayanan = $total_pelayanan_data['total'];
-
-// Ambil pengumuman terbaru dari program_pelayanan
-$pengumuman_query = "SELECT * FROM program_pelayanan ORDER BY no DESC LIMIT 1";
-$pengumuman_result = mysqli_query($conn, $pengumuman_query);
-$pengumuman = mysqli_fetch_assoc($pengumuman_result);
-
-// Ambil ayat harian terbaru
-$ayat_query = "SELECT * FROM ayat_harian ORDER BY tanggal_dibuat DESC LIMIT 1";
-$ayat_result = mysqli_query($conn, $ayat_query);
-$ayat = mysqli_fetch_assoc($ayat_result);
-
-// Ambil jadwal ibadah mendatang (yang tanggalnya >= hari ini)
-$jadwal_query = "SELECT * FROM jadwal_ibadah ORDER BY id DESC LIMIT 1";
-$jadwal_result = mysqli_query($conn, $jadwal_query);
-$jadwal_ibadah = [];
-while ($row = mysqli_fetch_assoc($jadwal_result)) {
-    $jadwal_ibadah[] = $row;
+// Fungsi untuk mengamankan output
+function e($value) {
+    return htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
 }
-?>
 
+// ==========================================
+// 3. DATA ADMIN
+// ==========================================
+
+$stmt = mysqli_prepare(
+    $conn,
+    "SELECT username FROM users WHERE id = ? LIMIT 1"
+);
+
+mysqli_stmt_bind_param($stmt, "i", $user_id);
+mysqli_stmt_execute($stmt);
+mysqli_stmt_bind_result($stmt, $username);
+
+$admin = mysqli_stmt_fetch($stmt) ? $username : 'Admin';
+
+mysqli_stmt_close($stmt);
+
+// ==========================================
+// 4. FUNGSI MENGHITUNG DATA
+// ==========================================
+
+function getTotal($conn, $table) {
+    $allowedTables = [
+        'jemaat',
+        'ayat_harian',
+        'program_pelayanan'
+    ];
+
+    if (!in_array($table, $allowedTables, true)) {
+        return 0;
+    }
+
+    $query = "SELECT COUNT(*) AS total FROM `$table`";
+    $result = mysqli_query($conn, $query);
+
+    if (!$result) {
+        return 0;
+    }
+
+    $data = mysqli_fetch_assoc($result);
+
+    return (int)($data['total'] ?? 0);
+}
+
+$total_jemaat = getTotal($conn, 'jemaat');
+$total_ayat = getTotal($conn, 'ayat_harian');
+$total_pelayanan = getTotal($conn, 'program_pelayanan');
+
+// ==========================================
+// 5. PENGUMUMAN TERBARU
+// ==========================================
+
+$pengumuman = null;
+
+$pengumuman_query = "
+    SELECT *
+    FROM program_pelayanan
+    ORDER BY no DESC
+    LIMIT 1
+";
+
+$pengumuman_result = mysqli_query($conn, $pengumuman_query);
+
+if ($pengumuman_result) {
+    $pengumuman = mysqli_fetch_assoc($pengumuman_result);
+}
+
+// ==========================================
+// 6. AYAT HARIAN TERBARU
+// ==========================================
+
+$ayat = null;
+
+$ayat_query = "
+    SELECT *
+    FROM ayat_harian
+    ORDER BY tanggal_dibuat DESC
+    LIMIT 1
+";
+
+$ayat_result = mysqli_query($conn, $ayat_query);
+
+if ($ayat_result) {
+    $ayat = mysqli_fetch_assoc($ayat_result);
+}
+
+// ==========================================
+// 7. JADWAL IBADAH TERBARU
+// ==========================================
+
+$jadwal_ibadah = [];
+
+$jadwal_query = "
+    SELECT *
+    FROM jadwal_ibadah
+    ORDER BY id DESC
+    LIMIT 5
+";
+
+$jadwal_result = mysqli_query($conn, $jadwal_query);
+
+if ($jadwal_result) {
+    while ($row = mysqli_fetch_assoc($jadwal_result)) {
+        $jadwal_ibadah[] = $row;
+    }
+}
+
+// ==========================================
+// 8. TANGGAL DAN WAKTU
+// ==========================================
+
+date_default_timezone_set('Asia/Jakarta');
+
+$bulan = [
+    1 => 'Januari',
+    2 => 'Februari',
+    3 => 'Maret',
+    4 => 'April',
+    5 => 'Mei',
+    6 => 'Juni',
+    7 => 'Juli',
+    8 => 'Agustus',
+    9 => 'September',
+    10 => 'Oktober',
+    11 => 'November',
+    12 => 'Desember'
+];
+
+$tanggal = date('d') . ' ' . $bulan[(int)date('n')] . ' ' . date('Y');
+
+?>
 
 <!DOCTYPE html>
 <html lang="id">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Gereja - Dashboard</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts -->
-    <link rel="stylesheet" href="style.css">
-    <link
-        href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Merriweather:wght@400;700&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <style>
-        :root {
-            --primary-color: #3b5998;
-            --primary-dark: #2d4373;
-            --secondary-color: #f5f7fa;
-            --text-color: #333;
-            --text-light: #ffffff;
-            --border-color: #e3e6f0;
-            --accent-color: #4e73df;
-            --danger-color: #e74a3b;
-            --success-color: #1cc88a;
-        }
+<?php $pageTitle = 'Dashboard Admin | HKBP Tiberias'; $pageStyles = ['dashboard.css']; include __DIR__ . '/admin_head.php'; ?>
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
+<body class="admin-page dashboard-page">
 
-        body {
-            background-color: var(--secondary-color);
-            color: var(--text-color);
-            display: flex;
-            min-height: 100vh;
-        }
+    <!-- SIDEBAR -->
+    <?php include __DIR__ . '/../templates/sidebar.php'; ?>
 
-        .sidebar {
-            width: 250px;
-            background: linear-gradient(180deg, var(--primary-color) 0%, var(--primary-dark) 100%);
-            color: var(--text-light);
-            padding-top: 20px;
-            position: fixed;
-            height: 100vh;
-            overflow-y: auto;
-        }
+    <main class="main-content">
 
-        .sidebar-header {
-            display: flex;
-            align-items: center;
-            padding: 0 20px 20px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            margin-bottom: 20px;
-        }
+        <!-- HEADER -->
+        <header class="top-header">
 
-        .sidebar-header h2 {
-            font-size: 22px;
-            margin-left: 10px;
-            font-weight: 600;
-        }
-
-        .nav-item {
-            width: 100%;
-        }
-
-        .nav-link {
-            display: flex;
-            align-items: center;
-            padding: 15px 20px;
-            color: var(--text-light);
-            text-decoration: none;
-            transition: all 0.3s;
-            margin: 2px 0;
-            border-radius: 5px;
-        }
-
-        .nav-link:hover {
-            background-color: rgba(255, 255, 255, 0.1);
-        }
-
-        .nav-link.active {
-            background-color: rgba(255, 255, 255, 0.2);
-            font-weight: 600;
-        }
-
-        .nav-icon {
-            width: 20px;
-            text-align: center;
-            margin-right: 15px;
-            font-size: 18px;
-        }
-
-        .main-content {
-            flex: 1;
-            margin-left: 250px;
-            padding: 20px;
-        }
-
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 15px 25px;
-            background-color: #fff;
-            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
-            border-radius: 5px;
-            margin-bottom: 25px;
-        }
-
-        .header h1 {
-            font-size: 24px;
-            color: var(--primary-dark);
-        }
-
-        .user-welcome {
-            font-size: 16px;
-            color: var(--text-color);
-        }
-
-        .dashboard-cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-            gap: 25px;
-            margin-bottom: 25px;
-        }
-
-        .card {
-            background-color: #fff;
-            border-radius: 5px;
-            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
-            padding: 25px;
-        }
-
-        .card-header {
-            font-size: 18px;
-            font-weight: 600;
-            color: var(--primary-dark);
-            margin-bottom: 15px;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 10px;
-        }
-
-        .card-content {
-            min-height: 150px;
-        }
-
-        .stat-card {
-            display: flex;
-            align-items: center;
-            padding: 20px;
-            border-radius: 5px;
-            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
-            background-color: #fff;
-            margin-bottom: 20px;
-        }
-
-        .stat-icon {
-            font-size: 30px;
-            margin-right: 20px;
-            padding: 15px;
-            border-radius: 50%;
-            color: white;
-        }
-
-        .stat-icon.blue {
-            background-color: var(--accent-color);
-        }
-
-        .stat-icon.red {
-            background-color: var(--danger-color);
-        }
-
-        .stat-icon.green {
-            background-color: var(--success-color);
-        }
-
-        .stat-info h3 {
-            font-size: 22px;
-            margin-bottom: 5px;
-        }
-
-        .stat-info p {
-            color: #6c757d;
-            font-size: 14px;
-        }
-
-        @media (max-width: 768px) {
-            .sidebar {
-                width: 70px;
-            }
-
-            .sidebar-header h2,
-            .nav-item span {
-                display: none;
-            }
-
-            .nav-icon {
-                margin-right: 0;
-            }
-
-            .main-content {
-                margin-left: 70px;
-            }
-        }
-    </style>
-</head>
-
-<body>
-    <!-- Sidebar -->
-    <?php include "../templates/sidebar.php"; ?>
-    <!-- Main Content -->
-    <div class="main-content">
-        <div class="header">
-            <h1>Dashboard</h1>
-            <div class="user-welcome">Selamat datang, Admin</div>
-        </div>
-
-        <div class="row">
-            <div class="stat-card">
-                <div class="stat-icon blue">
-                    <i class="fas fa-users"></i>
-                </div>
-                <div class="stat-info">
-                    <h3><?= $total_jemaat; ?></h3>
-                    <p>Total Jemaat</p>
-                </div>
+            <div class="page-title">
+                <h1>Dashboard</h1>
+                <p>Ringkasan informasi administrasi HKBP Tiberias.</p>
             </div>
 
-            <div class="stat-card">
-                <div class="stat-icon green">
-                    <i class="fas fa-calendar-check"></i>
+            <div class="header-right">
+
+                <div class="date-display">
+                    <i class="fa-regular fa-calendar"></i>
+                    <?= e($tanggal); ?>
                 </div>
-                <div class="stat-info">
-                    <h3><?= $total_pelayanan ?></h3>
-                    <p>Kegiatan Minggu ini</p>
+
+                <div class="admin-profile">
+                    <div class="admin-avatar">
+                        <?= e(strtoupper(substr($admin, 0, 1))); ?>
+                    </div>
+
+                    <div class="admin-info">
+                        <strong><?= e($admin); ?></strong>
+                        <span>Administrator</span>
+                    </div>
                 </div>
+
             </div>
 
-            <div class="stat-card">
-                <div class="stat-icon red">
-                    <i class="fas fa-bible"></i>
-                </div>
-                <div class="stat-info">
-                    <h3><?= $total_ayat; ?></h3>
-                    <p>Ayat Harian</p>
-                </div>
-            </div>
-        </div>
+        </header>
 
-        <div class="dashboard-cards">
-            <div class="card">
-                <div class="card-header">
-                    <i class="fas fa-bullhorn"></i>
-                    Pengumuman Terbaru
-                </div>
-                <div class="card-content">
-                    <?php if ($pengumuman): ?>
-                        <p><strong><?= htmlspecialchars($pengumuman['uraian']); ?></strong></p>
-                        <p>Bentuk: <?= htmlspecialchars($pengumuman['bentuk']); ?></p>
-                        <p>Waktu: <?= htmlspecialchars($pengumuman['waktu_pelaksanaan']); ?></p>
-                    <?php else: ?>
-                        <p>Tidak ada pengumuman terbaru.</p>
-                    <?php endif; ?>
-                </div>
-            </div>
+        <!-- WELCOME -->
+        <section class="welcome-banner">
+            <div class="banner-kicker">Panel administrasi gereja</div>
+            <h2>
+                Selamat Datang, <span><?= e($admin); ?></span>
+            </h2>
 
-            <div class="card">
-                <div class="card-header">
-                    <i class="fas fa-bible"></i>
-                    Ayat Harian
-                </div>
-                <div class="card-content">
-                    <?php if ($ayat): ?>
-                        <p><strong><?= htmlspecialchars($ayat['referensi']); ?></strong></p>
-                        <p><?= htmlspecialchars($ayat['ayat']); ?></p>
-                        <p style="font-size:12px;color:#888;">
-                            <?= date('l, d F Y', strtotime($ayat['tanggal_dibuat'])); ?>
-                        </p>
-                    <?php else: ?>
-                        <p>Tidak ada ayat harian terbaru.</p>
-                    <?php endif; ?>
-                </div>
+            <p>
+                Selamat bekerja dan melayani melalui panel administrasi
+                HKBP Tiberias Lumban Bulbul.
+                Kelola informasi gereja dengan mudah melalui dashboard ini.
+            </p>
+        </section>
+
+        <!-- QUICK ACTIONS -->
+        <nav class="quick-actions" aria-label="Pintasan pengelolaan">
+            <a class="quick-action" href="jemaat.php">
+                <span class="quick-action-icon"><i class="fa-solid fa-users"></i></span>
+                <span><strong>Data Jemaat</strong><span>Kelola informasi jemaat</span></span>
+                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            </a>
+            <a class="quick-action" href="jadwal_ibadah.php">
+                <span class="quick-action-icon"><i class="fa-solid fa-calendar-days"></i></span>
+                <span><strong>Jadwal Ibadah</strong><span>Atur jadwal pelayanan</span></span>
+                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            </a>
+            <a class="quick-action" href="program_pelayanan.php">
+                <span class="quick-action-icon"><i class="fa-solid fa-folder-open"></i></span>
+                <span><strong>Program Pelayanan</strong><span>Perbarui program gereja</span></span>
+                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            </a>
+        </nav>
+
+        <!-- STATISTICS -->
+        <section>
+
+            <div class="section-heading">
+                <h3>Ringkasan Data</h3>
+                <span>Informasi keseluruhan</span>
             </div>
 
-            <div class="card">
-                <div class="card-header">
-                    <i class="fas fa-calendar-alt"></i>
-                    Jadwal Ibadah Mendatang
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon icon-blue">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+
+                    <div class="stat-info">
+                        <span>Total Jemaat</span>
+                        <h2><?= number_format($total_jemaat, 0, ',', '.'); ?></h2>
+                    </div>
                 </div>
-                <div class="card-content">
+
+                <div class="stat-card">
+                    <div class="stat-icon icon-gold">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+
+                    <div class="stat-info">
+                        <span>Total Program Pelayanan</span>
+                        <h2><?= number_format($total_pelayanan, 0, ',', '.'); ?></h2>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon icon-green">
+                        <i class="fa-solid fa-book-bible"></i>
+                    </div>
+
+                    <div class="stat-info">
+                        <span>Total Ayat Harian</span>
+                        <h2><?= number_format($total_ayat, 0, ',', '.'); ?></h2>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- INFORMATION -->
+        <section>
+
+            <div class="section-heading">
+                <h3>Informasi Gereja</h3>
+                <span>Data terbaru dari sistem</span>
+            </div>
+
+            <div class="content-grid">
+
+                <!-- PENGUMUMAN -->
+                <article class="info-card">
+
+                    <div class="card-heading">
+                        <div class="heading-icon">
+                            <i class="fa-solid fa-bullhorn"></i>
+                        </div>
+
+                        <div>
+                            <h3>Pengumuman Terbaru</h3>
+                            <p>Informasi program pelayanan</p>
+                        </div>
+                    </div>
+
+                    <div class="info-content">
+
+                        <?php if ($pengumuman): ?>
+
+                            <strong>
+                                <?= e($pengumuman['uraian'] ?? ''); ?>
+                            </strong>
+
+                            <div class="detail">
+                                Bentuk:
+                                <?= e($pengumuman['bentuk'] ?? '-'); ?>
+                            </div>
+
+                            <div class="detail">
+                                Waktu:
+                                <?= e($pengumuman['waktu_pelaksanaan'] ?? '-'); ?>
+                            </div>
+
+                        <?php else: ?>
+
+                            <div class="empty-state">
+                                <i class="fa-regular fa-folder-open"></i>
+                                Belum ada pengumuman terbaru.
+                            </div>
+
+                        <?php endif; ?>
+
+                    </div>
+
+                </article>
+
+                <!-- AYAT HARIAN -->
+                <article class="info-card">
+
+                    <div class="card-heading">
+                        <div class="heading-icon">
+                            <i class="fa-solid fa-book-bible"></i>
+                        </div>
+
+                        <div>
+                            <h3>Ayat Harian</h3>
+                            <p>Renungan dan firman Tuhan</p>
+                        </div>
+                    </div>
+
+                    <div class="info-content">
+
+                        <?php if ($ayat): ?>
+
+                            <strong>
+                                <?= e($ayat['referensi'] ?? ''); ?>
+                            </strong>
+
+                            <div class="detail">
+                                <?= e($ayat['ayat'] ?? ''); ?>
+                            </div>
+
+                            <div class="date-label">
+                                <i class="fa-regular fa-calendar"></i>
+                                <?php
+                                if (!empty($ayat['tanggal_dibuat'])) {
+                                    echo e(date(
+                                        'd-m-Y',
+                                        strtotime($ayat['tanggal_dibuat'])
+                                    ));
+                                }
+                                ?>
+                            </div>
+
+                        <?php else: ?>
+
+                            <div class="empty-state">
+                                <i class="fa-solid fa-book-open"></i>
+                                Belum ada ayat harian.
+                            </div>
+
+                        <?php endif; ?>
+
+                    </div>
+
+                </article>
+
+                <!-- JADWAL IBADAH -->
+                <article class="info-card full-width">
+
+                    <div class="card-heading">
+                        <div class="heading-icon">
+                            <i class="fa-solid fa-calendar-days"></i>
+                        </div>
+
+                        <div>
+                            <h3>Jadwal Ibadah</h3>
+                            <p>Daftar jadwal ibadah gereja</p>
+                        </div>
+                    </div>
+
                     <?php if (!empty($jadwal_ibadah)): ?>
-                        <?php foreach ($jadwal_ibadah as $jadwal): ?>
-                            <p>
-                                <strong><?= htmlspecialchars($jadwal['hari']); ?></strong> - 
-                                <?= htmlspecialchars($jadwal['ibadah']); ?> 
-                                (<?= htmlspecialchars($jadwal['keterangan']); ?>)
-                            </p>
-                        <?php endforeach; ?>
-                    <?php else: ?>
-                        <p>Tidak ada jadwal ibadah mendatang.</p>
-                    <?php endif; ?>
-                </div>
-            </div>
-        </div>
-    </div>
-</body>
 
+                        <div class="schedule-list">
+
+                            <?php foreach ($jadwal_ibadah as $jadwal): ?>
+
+                                <div class="schedule-item">
+
+                                    <div class="schedule-marker">
+                                        <i class="fa-solid fa-church"></i>
+                                    </div>
+
+                                    <div class="schedule-details">
+
+                                        <strong>
+                                            <?= e($jadwal['ibadah'] ?? '-'); ?>
+                                        </strong>
+
+                                        <span>
+                                            <?= e($jadwal['hari'] ?? '-'); ?>
+                                            ·
+                                            <?= e($jadwal['keterangan'] ?? '-'); ?>
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+                            <?php endforeach; ?>
+
+                        </div>
+
+                    <?php else: ?>
+
+                        <div class="empty-state">
+                            <i class="fa-regular fa-calendar-xmark"></i>
+                            Belum ada jadwal ibadah yang tersedia.
+                        </div>
+
+                    <?php endif; ?>
+
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="dashboard-footer">
+            <span>© <?= date('Y'); ?> HKBP Tiberias Lumban Bulbul</span>
+            <span>Panel Administrasi Gereja</span>
+        </footer>
+
+    </main>
+
+</body>
 </html>

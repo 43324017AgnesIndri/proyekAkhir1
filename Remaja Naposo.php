@@ -50,7 +50,7 @@ $result = mysqli_query($conn, "SELECT * FROM remaja_naposo ORDER BY id DESC");
     <link href="assets/corporate/css/style.css" rel="stylesheet">
     <link href="assets/corporate/css/style-responsive.css" rel="stylesheet">
     <link href="assets/corporate/css/themes/red.css" rel="stylesheet" id="style-color">
-    <link href="assets/corporate/css/custom.css" rel="stylesheet">
+    <link href="assets/corporate/css/custom.css?v=9" rel="stylesheet">
     <link rel="shortcut icon" href="favicon.ico">
     <link href="assets/plugins/font-awesome/css/font-awesome.min.css" rel="stylesheet">
     <link href="assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet">
@@ -58,7 +58,7 @@ $result = mysqli_query($conn, "SELECT * FROM remaja_naposo ORDER BY id DESC");
     <link href="assets/corporate/css/style.css" rel="stylesheet">
     <link href="assets/corporate/css/style-responsive.css" rel="stylesheet">
     <link href="assets/corporate/css/themes/red.css" rel="stylesheet" id="style-color">
-    <link href="assets/corporate/css/custom.css" rel="stylesheet">
+    <link href="assets/corporate/css/custom.css?v=9" rel="stylesheet">
     <link href="assets/plugins/owl.carousel/assets/owl.carousel.css" rel="stylesheet">
     <link rel="shortcut icon" href="favicon.ico">
 
@@ -94,7 +94,7 @@ $result = mysqli_query($conn, "SELECT * FROM remaja_naposo ORDER BY id DESC");
     <link href="assets/corporate/css/style.css" rel="stylesheet">
     <link href="assets/corporate/css/style-responsive.css" rel="stylesheet">
     <link href="assets/corporate/css/themes/red.css" rel="stylesheet" id="style-color">
-    <link href="assets/corporate/css/custom.css" rel="stylesheet">
+    <link href="assets/corporate/css/custom.css?v=9" rel="stylesheet">
 
     <style>
         .gallery-grid {
@@ -149,7 +149,7 @@ $result = mysqli_query($conn, "SELECT * FROM remaja_naposo ORDER BY id DESC");
         }
     </style>
 </head>
-<body class="corporate">
+<body class="corporate site-inner-page">
     <?php include "templates/navigation.php"; ?>
     <div class="page-slider margin-bottom-40">
         <div id="carousel-example-generic" class="carousel slide carousel-slider">

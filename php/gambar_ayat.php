@@ -163,7 +163,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                     </a>
                 </li>
                 <li>
-                    <a href="logout.php">
+                    <a href="auth/logout.php">
                         <i class="fas fa-sign-out-alt"></i> Keluar
                     </a>
                 </li>

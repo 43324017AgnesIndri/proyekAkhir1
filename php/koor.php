@@ -25,18 +25,11 @@ $current_page = basename($_SERVER['PHP_SELF']);
 <!DOCTYPE html>
 <html lang="id">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Panel Gereja - Galeri</title>
-    <!-- Font Awesome for icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts -->
-    <link rel="stylesheet" href="style.css">
-    <link
-        href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Merriweather:wght@400;700&display=swap"
-        rel="stylesheet">
-</head>
+<?php
+$pageTitle = 'Koor | HKBP Tiberias';
+include __DIR__ . '/admin_head.php';
+?>
+<body class="admin-page">
     <div class="wrapper">
         <!-- Sidebar -->
         <?php include "../templates/sidebar.php"; ?>
@@ -75,8 +68,8 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                 echo "<td>" . htmlspecialchars($row['tempat']) . "</td>";
                                 echo "<td>" . htmlspecialchars($row['waktu_latihan']) . "</td>";
                                 echo "<td>";
-                                echo "<a href='edit_koor.php?id=" . $row['id'] . "' class='btn btn-sm btn-edit'><i class='fas fa-edit'></i></a> ";
-                                echo "<button onclick='confirmDelete(" . $row['id'] . ")' class='btn btn-sm btn-delete'><i class='fas fa-trash'></i></button>";
+                                echo "<a href='edit_koor.php?id=" . $row['id'] . "' class='btn btn-sm btn-edit'><i class='fas fa-edit'></i> Edit</a> ";
+                                echo "<button onclick='confirmDelete(" . $row['id'] . ")' class='btn btn-sm btn-delete'><i class='fas fa-trash'></i> Hapus</button>";
                                 echo "</td>";
                                 echo "</tr>";
                             }
@@ -96,6 +89,6 @@ $current_page = basename($_SERVER['PHP_SELF']);
             }
         }
     </script>
-    </body>
+</body>
 
 </html>

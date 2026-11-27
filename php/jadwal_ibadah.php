@@ -18,41 +18,33 @@ $current_page = basename($_SERVER['PHP_SELF']);
 ?>
 <!DOCTYPE html>
 <html lang="id">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Panel Gereja - Jadwal Ibadah</title>
-    <!-- Font Awesome for icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts -->
-    <link rel="stylesheet" href="style.css">
-    <link
-        href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Merriweather:wght@400;700&display=swap"
-        rel="stylesheet">
-</head>
-
-<body>
+<?php
+$pageTitle = 'Jadwal Ibadah | HKBP Tiberias';
+include __DIR__ . '/admin_head.php';
+?>
+<body class="admin-page">
     <div class="wrapper">
         <!-- Sidebar -->
         <?php include "../templates/sidebar.php"; ?>
-        </nav>
         <!-- Content Area -->
         <div class="content">
             <div class="content-header">
-                <h1>Kelola Jadwal Ibadah</h1>
+                <div class="page-heading">
+                    <h1>Kelola Jadwal Ibadah</h1>
+                    <p>Atur jadwal ibadah dan informasi pelayanan gereja.</p>
+                </div>
                 <div class="user-info">
-                    <span>Selamat datang, Admin</span>
+                    <i class="fas fa-calendar-days"></i> Jadwal pelayanan
                 </div>
             </div>
 
 
-            <!-- Daftar Ayat Harian -->
-            <div class="main-content" style="margin-top: 1.5rem;">
+            <!-- Daftar Jadwal Ibadah -->
+            <div class="main-content">
                 <h2 class="section-title">Daftar Jadwal Ibadah</h2>
-                <a href="tambah_jadwal_ibadah.php" class="btn btn-primary" style="padding: 8px 12px; background-color: #007bff; color: white; border-radius: 5px; text-decoration: none;">
-        <i class="fas fa-plus"></i> Tambahkan Jadwal Ibadah
-    </a>
+                <a href="tambah_jadwal_ibadah.php" class="btn btn-primary btn-tambah">
+                    <i class="fas fa-plus"></i> Tambahkan Jadwal Ibadah
+                </a>
                 <div class="table-container">
                     <table>
                         <thead>
@@ -77,12 +69,12 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                             <div class="action-buttons">
                                                 <button class="btn btn-sm btn-view"
                                                     onclick="window.location.href='edit_jadwal_ibadah.php?id=<?php echo $row['id']; ?>'">
-                                                    <i class="fas fa-edit"></i>
+                                                    <i class="fas fa-edit"></i> Edit
                                                 </button>
                                                
                                                 <button class="btn btn-sm btn-delete"
                                                     onclick="confirmDelete(<?php echo $row['id']; ?>)">
-                                                    <i class="fas fa-trash"></i>
+                                                    <i class="fas fa-trash"></i> Hapus
                                                 </button>
                                             </div>
                                         </td>
@@ -90,7 +82,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                 <?php endwhile; ?>
                             <?php else: ?>
                                 <tr>
-                                    <td colspan="5" style="text-align: center;">Belum ada data Jadwal Ibadah</td>
+                                    <td class="empty-cell" colspan="5">Belum ada data Jadwal Ibadah</td>
                                 </tr>
                             <?php endif; ?>
                         </tbody>
@@ -99,14 +91,13 @@ $current_page = basename($_SERVER['PHP_SELF']);
             </div>
         </div>
     </div>
-</body>
 <script>
     function confirmDelete(id) {
         if (confirm('Apakah Anda yakin ingin menghapus Jadwal Ibadah ini?')) {
-            // Redirect ke halaman PHP dengan parameter untuk menghapus
             window.location.href = 'jadwal_ibadah.php?action=delete&id=' + id;
         }
     }
 </script>
+</body>
 
 </html>

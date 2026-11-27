@@ -112,7 +112,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                     </a>
                 </li>
                 <li>
-                    <a href="logout.php">
+                    <a href="auth/logout.php">
                         <i class="fas fa-sign-out-alt"></i> Keluar
                     </a>
                 </li>
@@ -157,7 +157,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                             <div class="action-buttons">
                                                 <button class="btn btn-sm btn-view"
                                                     onclick="window.location.href='edit_galeri.php?id=<?php echo $row['id']; ?>'">
-                                                    <i class="fas fa-edit"></i>
+                                                    <i class="fas fa-edit"></i> Edit
                                                 </button>
                                                 <button class="btn btn-sm btn-add"
                                                     onclick="window.location.href='tambah_galeri.php'">
@@ -165,7 +165,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                                 </button>
                                                 <button class="btn btn-sm btn-delete"
                                                     onclick="confirmDelete(<?php echo $row['id']; ?>)">
-                                                    <i class="fas fa-trash"></i>
+                                                    <i class="fas fa-trash"></i> Hapus
                                                 </button>
                                             </div>
                                         </td>

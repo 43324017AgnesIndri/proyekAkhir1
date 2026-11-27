@@ -53,42 +53,12 @@ $current_page = basename($_SERVER['PHP_SELF']);
 <!DOCTYPE html>
 <html lang="id">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Panel Gereja - Program</title>
-    <!-- Font Awesome for icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts -->
-    <link rel="stylesheet" href="style.css">
-    <link
-        href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Merriweather:wght@400;700&display=swap"
-        rel="stylesheet">
-    <style>
-        .pagination {
-            display: flex;
-            justify-content: flex-end;
-            margin-top: 20px;
-        }
-        .pagination a {
-            margin: 0 5px;
-            padding: 8px 12px;
-            text-decoration: none;
-            background-color: #007bff;
-            color: white;
-            border-radius: 5px;
-        }
-        .pagination a.active {
-            background-color: #0056b3;
-            font-weight: bold;
-        }
-        .pagination a:hover {
-            background-color: #0056b3;
-        }
-    </style>
-</head>
+<?php
+$pageTitle = 'Program Pelayanan | HKBP Tiberias';
+include __DIR__ . '/admin_head.php';
+?>
 
-<body>
+<body class="admin-page">
     <div class="wrapper">
         <?php include "../templates/sidebar.php"; ?>
         <div class="content">
@@ -136,11 +106,11 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                             <div class="action-buttons">
                                                 <button class="btn btn-sm btn-view"
                                                     onclick="window.location.href='edit_program_pelayanan.php?no=<?php echo $row['no']; ?>'">
-                                                    <i class="fas fa-edit"></i>
+                                                    <i class="fas fa-edit"></i> Edit
                                                 </button>
                                                 <button class="btn btn-sm btn-delete"
                                                     onclick="confirmDelete(<?php echo $row['no']; ?>)">
-                                                    <i class="fas fa-trash"></i>
+                                                    <i class="fas fa-trash"></i> Hapus
                                                 </button>
                                             </div>
                                         </td>

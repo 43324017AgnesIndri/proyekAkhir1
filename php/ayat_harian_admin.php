@@ -1,4 +1,4 @@
-x<?php
+<?php
 include "koneksi.php";
 $result = mysqli_query($conn, "SELECT a.*, u.username as admin_name 
                               FROM ayat_harian a 
@@ -24,41 +24,36 @@ $current_page = basename($_SERVER['PHP_SELF']);
 <!DOCTYPE html>
 <html lang="id">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Panel Gereja - Ayat Harian</title>
-    <!-- Font Awesome for icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts -->
-    <link rel="stylesheet" href="style.css">
-    <link
-        href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Merriweather:wght@400;700&display=swap"
-        rel="stylesheet">
-</head>
+<?php
+$pageTitle = 'Ayat Harian | HKBP Tiberias';
+include __DIR__ . '/admin_head.php';
+?>
 
-<body>
+<body class="admin-page">
     <div class="wrapper">
         <?php include "../templates/sidebar.php"; ?>
         <!-- Content Area -->
         <div class="content">
             <div class="content-header">
-                <h1>Pengelolaan Ayat Harian</h1>
+                <div class="page-heading">
+                    <h1>Pengelolaan Ayat Harian</h1>
+                    <p>Kelola firman dan renungan harian untuk jemaat.</p>
+                </div>
                 <div class="user-info">
-                    <span>Selamat datang, Admin</span>
+                    <i class="fas fa-book-open"></i> Konten rohani
                 </div>
             </div>
 
 
             <!-- Daftar Ayat Harian -->
-            <div class="main-content" style="margin-top: 1.5rem;">
+            <div class="main-content">
                 <h2 class="section-title">Daftar Ayat Harian</h2>
                 <a href="tambah_ayat_harian.php" class="btn btn-primary btn-tambah">
                     <i class="fas fa-plus"></i> Tambahkan Ayat Harian
                 </a>
 
                 <div class="table-container">
-                    <table>
+                    <table class="verse-table">
                         <thead>
                             <tr>
                                 <th>No</th>
@@ -66,7 +61,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                 <th>Referensi</th>
                                 <th>Ayat</th>
                                 <th>Penginput</th>
-                                <th style="padding-left: 60px;">Aksi</th>
+                                <th>Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -80,6 +75,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                         <td><?php echo htmlspecialchars($row['ayat']); ?></td>
                                         <td><?php echo htmlspecialchars($row['admin_name']); ?></td>
                                         <td>
+                                            <div class="action-buttons">
                                                 <button class="btn btn-sm btn-view"
                                                     onclick="window.location.href='edit_ayat_harian.php?id=<?php echo $row['id']; ?>'">
                                                     <i class="fas fa-edit"></i> Edit
@@ -88,12 +84,13 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                                     onclick="confirmDelete(<?php echo $row['id']; ?>)">
                                                     <i class="fas fa-trash"></i> Hapus
                                                 </button>
+                                            </div>
                                         </td>
                                     </tr>
                                 <?php endwhile; ?>
                             <?php else: ?>
                                 <tr>
-                                    <td colspan="6" style="text-align: center;">Belum ada data ayat</td>
+                                    <td class="empty-cell" colspan="6">Belum ada data ayat</td>
                                 </tr>
                             <?php endif; ?>
                         </tbody>

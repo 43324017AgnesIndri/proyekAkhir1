@@ -52,20 +52,12 @@ $result = mysqli_query($conn, $query);
 <!DOCTYPE html>
 <html lang="id">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Panel Gereja - Warta Jemaat</title>
-    <!-- Font Awesome for icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts -->
-    <link rel="stylesheet" href="style.css">
-    <link
-        href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Merriweather:wght@400;700&display=swap"
-        rel="stylesheet">
-</head>
+<?php
+$pageTitle = 'Warta Jemaat | HKBP Tiberias';
+include __DIR__ . '/admin_head.php';
+?>
 
-<body>
+<body class="admin-page">
     <div class="wrapper">
         <!-- Sidebar -->
         <?php include "../templates/sidebar.php"; ?>
@@ -112,11 +104,11 @@ $result = mysqli_query($conn, $query);
                                             <div class="action-buttons">
                                                 <button class="btn btn-sm btn-view"
                                                     onclick="window.location.href='edit_warta_jemaat.php?id=<?= $row['id']; ?>'">
-                                                    <i class="fas fa-edit"></i>
+                                                    <i class="fas fa-edit"></i> Edit
                                                 </button>
                                                 <button class="btn btn-sm btn-delete"
                                                     onclick="confirmDelete(<?= $row['id']; ?>)">
-                                                    <i class="fas fa-trash"></i>
+                                                    <i class="fas fa-trash"></i> Hapus
                                                 </button>
                                             </div>
                                         </td>
